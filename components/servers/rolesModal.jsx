@@ -15,11 +15,12 @@ const DEFAULT_NEW_ROLE_PERMISSIONS =
   PERMISSIONS.SPEAK |
   PERMISSIONS.VIDEO |
   PERMISSIONS.SCREEN_SHARE |
-  PERMISSIONS.CREATE_INVITE;
+  PERMISSIONS.CREATE_INVITE |
+  PERMISSIONS.USE_BOTS;
 
 const PERMISSION_GROUPS = [
-  { get title() { return t("General"); }, keys: ['ADMINISTRATOR', 'MANAGE_GUILD', 'MANAGE_CHANNELS', 'MANAGE_ROLES', 'KICK_MEMBERS', 'CREATE_INVITE'] },
-  { get title() { return t("Salons textuels"); }, keys: ['SEND_MESSAGES', 'MANAGE_MESSAGES', 'MANAGE_SLOWMODE', 'BYPASS_SLOWMODE'] },
+  { get title() { return t("General"); }, keys: ['ADMINISTRATOR', 'MANAGE_GUILD', 'MANAGE_CHANNELS', 'MANAGE_ROLES', 'MANAGE_BOTS', 'KICK_MEMBERS', 'CREATE_INVITE'] },
+  { get title() { return t("Salons textuels"); }, keys: ['SEND_MESSAGES', 'MANAGE_MESSAGES', 'MANAGE_SLOWMODE', 'BYPASS_SLOWMODE', 'USE_BOTS'] },
   { get title() { return t("Salons vocaux"); }, keys: ['CONNECT', 'SPEAK', 'VIDEO', 'SCREEN_SHARE', 'MUTE_MEMBERS'] }
 ];
 

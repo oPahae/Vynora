@@ -349,6 +349,28 @@ Les publications avec médias sont envoyées **par morceaux de 2 Mo** (`/api/upl
 - Le vendeur peut modifier, marquer « vendu » ou supprimer. Les coordonnées ne sont jamais montrées aux visiteurs non connectés.
 
 
+## Nouveautés : bots de serveur
+
+Les utilisateurs peuvent **créer et publier des bots** que les serveurs intègrent ensuite ; chaque bot est **validé par un administrateur** avant publication.
+
+**Un bot** = un nom, une commande (`/ytbot`), une description, un **type d'entrée** (texte, lien, nombre), un **type de sortie** (texte, image, audio, vidéo, lecteur intégré) et du **code JavaScript** qui définit `async function run(input, ctx)`.
+Exemple « YT Bot » : entrée = lien, sortie = lecteur intégré ; le code renvoie `https://www.youtube.com/embed/<id>`. Dans le code : `fetch(url)`, `sleep(ms)`, `console.log()`, `JSON`, `Math`, `Date`…
+
+- **Créer / publier** : page `/bots` (bibliothèque, mes bots, notes en étoiles et avis) → `/bots/new` (éditeur + test). Toute modification repasse le bot en validation.
+- **Valider** : *Administration → Bots* (relire le code, approuver, ou refuser avec une raison).
+- **Ajouter à un serveur** : menu du serveur → *Bots* (permission **Ajouter et retirer des bots**, `MANAGE_BOTS`), ou depuis la fiche du bot.
+- **Utiliser** : `/commande valeur` dans un salon textuel (réponse affichée au nom du bot, avec lecteur/audio/image) — permission **Utiliser les bots** (`USE_BOTS`, accordée par défaut à @everyone).
+- **Salon vocal** : si le membre est dans un salon vocal du serveur et que la sortie est un lecteur / audio / vidéo, elle est **jouée pour tous les participants** (YouTube : même position de départ + bouton *Resynchroniser* ; audio/vidéo : lecture, pause et saut synchronisés, réservés à celui qui a lancé la lecture et aux modérateurs). Une barre de commande de bot est disponible dans le salon vocal.
+
+**Base de données** (bases existantes) :
+
+```bash
+mysql -u <user> -p <base> < migrations/2026-bots.sql
+```
+
+**Sécurité de l'exécution** (`lib/botRunner.js`, `scripts/botSandbox.js`, `lib/safeFetch.js`) : chaque commande lance un processus enfant jetable à environnement vide (aucun secret), avec le modèle de permissions de Node quand il est disponible (pas d'accès fichier ni de sous-processus), mémoire et durée plafonnées, `eval`/`new Function` interdits, et un réseau filtré contre le SSRF (adresses privées/locales refusées, redirections revérifiées). Les sorties sont validées (liens https, lecteurs intégrés limités à YouTube, Vimeo, Spotify, SoundCloud, Dailymotion, Twitch, Google Drive).
+Un bac à sable JavaScript n'est jamais une garantie absolue : la **validation par un administrateur est la première barrière**. Pour une instance publique, exécutez l'application dans un conteneur sans accès au réseau interne.
+
 ## Base de données
 
 Le schéma complet est dans [`database.sql`](./database.sql) (utf8mb4, InnoDB, clés étrangères avec suppression en cascade). Il contient une soixantaine de tables, regroupées ainsi :

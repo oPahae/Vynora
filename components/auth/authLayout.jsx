@@ -142,11 +142,11 @@ function Scene() {
 export default function AuthLayout({ title, subtitle, children }) {
   return (
     <div className="min-h-screen w-full flex">
-      {/* Panneau d'identite (desktop) : aplat cobalt */}
-      <div className="hidden lg:flex lg:w-[46%] xl:w-1/2 relative overflow-hidden text-white bg-[#2F52D4]">
-        <div className="absolute -top-40 -start-32 w-[34rem] h-[34rem] rounded-full bg-white/[0.07] animate-drift-a" />
-        <div className="absolute -bottom-48 -end-24 w-[30rem] h-[30rem] rounded-full bg-[#1F3FB3]/60 animate-drift-b" />
-        <div className="absolute top-1/2 start-1/3 w-24 h-24 rounded-full bg-[#FFC857]/90 animate-drift-c" />
+      {/* Panneau d'identite (desktop) : aplat cobalt profond, formes unies */}
+      <div className="hidden lg:flex lg:w-[46%] xl:w-1/2 relative overflow-hidden text-white" style={{ background: 'linear-gradient(160deg, #5A93FF 0%, #2563EB 52%, #1B3FBF 100%)' }}>
+        <div className="absolute -top-40 -start-32 w-[34rem] h-[34rem] rounded-full bg-white/[0.08] animate-drift-a" />
+        <div className="absolute -bottom-48 -end-24 w-[30rem] h-[30rem] rounded-full bg-[#1B3FBF]/70 animate-drift-b" />
+        <div className="absolute top-1/2 start-1/3 w-24 h-24 rounded-full bg-[#FFC857] animate-drift-c" />
         <div className="absolute inset-x-8 top-[6%] h-[40%] opacity-60"><Constellation /></div>
 
         <div className="relative z-10 flex flex-col justify-between p-12 xl:p-16 w-full">
@@ -187,23 +187,23 @@ export default function AuthLayout({ title, subtitle, children }) {
         </div>
       </div>
 
-      {/* Formulaire : directement sur le canevas, sans carte superflue */}
-      <div className="relative flex-1 flex flex-col items-center justify-center px-5 sm:px-8 py-14 pt-safe pb-safe">
+      {/* Formulaire : carte unie avec filet net */}
+      <div className="relative flex-1 flex flex-col items-center justify-center px-4 sm:px-8 py-14 pt-safe pb-safe">
         <div className="absolute top-4 end-4 z-20 pt-safe flex items-center gap-2">
           <ThemeToggle />
           <LanguageSwitcher />
         </div>
         <motion.div
           initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="w-full max-w-[26rem]"
+          className="nx-card w-full max-w-[28rem] p-6 sm:p-9"
         >
-          <div className="lg:hidden flex items-center gap-3 mb-10">
+          <div className="lg:hidden flex items-center gap-3 mb-8">
             <Logomark size={40} />
             <span className="font-display text-xl font-bold tracking-tight text-slate-900">{APP_NAME}</span>
           </div>
 
           <div className="mb-8">
-            <h2 className="font-display text-[1.95rem] sm:text-[2.2rem] font-semibold text-slate-900 leading-[1.1] tracking-[-0.03em] text-balance">{title}</h2>
+            <h2 className="font-display text-[1.95rem] sm:text-[2.2rem] font-bold text-slate-900 leading-[1.1] tracking-[-0.03em] text-balance">{title}</h2>
             <p className="text-slate-500 text-[0.95rem] mt-2.5 leading-relaxed text-pretty">{subtitle}</p>
           </div>
           {children}

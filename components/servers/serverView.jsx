@@ -7,6 +7,7 @@ import TextChannel from '@/components/servers/textChannel';
 import MemberList from '@/components/servers/memberList';
 import ChannelModal from '@/components/servers/channelModal';
 import RolesModal from '@/components/servers/rolesModal';
+import GuildBotsModal from '@/components/servers/guildBotsModal';
 import MemberModal from '@/components/servers/memberModal';
 import VoiceChannel from '@/components/servers/voiceChannel';
 import NameModal from '@/components/servers/nameModal';
@@ -89,6 +90,7 @@ export default function ServerView({ guildId }) {
   const [nameModal, setNameModal] = useState(null); // { mode: 'create' | 'rename', category? }
   const [inviteOpen, setInviteOpen] = useState(false);
   const [rolesOpen, setRolesOpen] = useState(false);
+  const [botsOpen, setBotsOpen] = useState(false);
   const [selectedMember, setSelectedMember] = useState(null);
 
   const loadOverview = useCallback(async () => {
@@ -334,6 +336,7 @@ export default function ServerView({ guildId }) {
               api('/api/guilds').then((data) => data.success && setGuilds(data.guilds));
             }}
             onManageRoles={() => setRolesOpen(true)}
+            onOpenBots={() => setBotsOpen(true)}
             onLeave={leaveGuild}
             onDeleteGuild={deleteGuild}
           />
@@ -427,6 +430,7 @@ export default function ServerView({ guildId }) {
         />
       )}
       {inviteOpen && <InviteModal guildId={guildId} onClose={() => setInviteOpen(false)} />}
+      {botsOpen && <GuildBotsModal guildId={guildId} onClose={() => setBotsOpen(false)} />}
       {rolesOpen && (
         <RolesModal
           guildId={guildId}

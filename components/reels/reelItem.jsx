@@ -642,7 +642,7 @@ function ReelItem({ reel, active, near, muted, autoMuted, onToggleMute, onForceM
 
       {/* barre de progression (cliquable / glissable) */}
       <div
-        className="absolute inset-x-0 bottom-0 z-30 h-4 flex items-end cursor-pointer group touch-none"
+        className="absolute inset-x-0 bottom-0 z-20 h-4 flex items-end cursor-pointer group touch-none"
         onPointerDown={startScrub}
         onPointerMove={moveScrub}
         onClick={(event) => event.stopPropagation()}

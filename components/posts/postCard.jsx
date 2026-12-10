@@ -351,15 +351,15 @@ function PostCard({ post, onUpdated, onDeleted, onShared, onUnpinned, onUnsaved 
         <button
           onClick={() => setShowComments((prev) => !prev)}
           aria-expanded={showComments}
-          className={`group flex-1 min-w-0 flex items-center justify-center gap-2 text-sm font-medium h-10 px-3 rounded-xl2 hover:bg-brand-50 hover:text-brand-600 active:scale-[0.94] transition-[transform,background-color,color] duration-200 ease-spring-soft ${showComments ? 'bg-brand-50 text-brand-600' : ''}`}
+          className={`group flex-1 min-w-0 flex items-center justify-center gap-2 text-sm font-medium h-10 px-3 rounded-xl2 hover:bg-violet-50 hover:text-violet-600 active:scale-[0.94] transition-[transform,background-color,color] duration-200 ease-spring-soft ${showComments ? 'bg-violet-50 text-violet-600' : ''}`}
         >
-          <MessageCircle size={18} strokeWidth={2} className="shrink-0 transition-transform duration-300 ease-spring-soft group-hover:-rotate-12 group-hover:scale-110" fill={showComments ? 'currentColor' : 'none'} fillOpacity={0.15} /> <span className="truncate">{t("Commenter")}</span>
+          <MessageCircle size={18} strokeWidth={2} className="text-violet-500 shrink-0 transition-transform duration-300 ease-spring-soft group-hover:-rotate-12 group-hover:scale-110" fill={showComments ? 'currentColor' : 'none'} fillOpacity={0.15} /> <span className="truncate">{t("Commenter")}</span>
         </button>
         <button
           onClick={() => setIsShareOpen(true)}
-          className={`group flex-1 min-w-0 flex items-center justify-center gap-2 text-sm font-medium h-10 px-3 rounded-xl2 hover:bg-brand-50 hover:text-brand-600 active:scale-[0.94] transition-[transform,background-color,color] duration-200 ease-spring-soft`}
+          className={`group flex-1 min-w-0 flex items-center justify-center gap-2 text-sm font-medium h-10 px-3 rounded-xl2 hover:bg-emerald-50 hover:text-emerald-600 active:scale-[0.94] transition-[transform,background-color,color] duration-200 ease-spring-soft`}
         >
-          <Share2 size={18} strokeWidth={2} className="shrink-0 transition-transform duration-300 ease-spring-soft group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:scale-110" /> <span className="truncate">{t("Partager")}</span>
+          <Share2 size={18} strokeWidth={2} className="text-emerald-500 shrink-0 transition-transform duration-300 ease-spring-soft group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:scale-110" /> <span className="truncate">{t("Partager")}</span>
         </button>
       </div>
 

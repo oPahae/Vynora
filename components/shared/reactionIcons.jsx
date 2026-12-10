@@ -85,11 +85,27 @@ export function DislikeIcon(props) {
   );
 }
 
-// "Haha" : visage effraye, mains sur les joues.
-export function HahaIcon(props) {
+// "Haha" : emoji 3D qui rit aux larmes (image fournie, fond transparent).
+// Rempli dans son carre `size`, comme les autres icones.
+export function HahaIcon({ size = 24, className = '', style }) {
+  return (
+    <img
+      src="/reactions/haha.png"
+      width={size}
+      height={size}
+      alt="haha"
+      draggable={false}
+      className={`shrink-0 select-none object-contain ${className}`}
+      style={style}
+    />
+  );
+}
+
+// "Wouah" : visage effraye, mains sur les joues.
+export function WowIcon(props) {
   const id = useIds();
   return (
-    <Badge {...props} label="haha" defs={<>{faceDefs(id)}<linearGradient id={`${id}-hand`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFD257" /><stop offset="1" stopColor="#F9A93A" /></linearGradient></>}>
+    <Badge {...props} label="wow" defs={<>{faceDefs(id)}<linearGradient id={`${id}-hand`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFD257" /><stop offset="1" stopColor="#F9A93A" /></linearGradient></>}>
       <Face id={id}>
         <path d="M23 24q9-9 19-3.5" fill="none" stroke={INK} strokeWidth="3.6" strokeLinecap="round" />
         <path d="M58 20.500q10-5.5 19 3.5" fill="none" stroke={INK} strokeWidth="3.6" strokeLinecap="round" />
@@ -99,22 +115,6 @@ export function HahaIcon(props) {
         <path d="M42 75q8 8.5 16 0 0 8-8 8.5-8-.5-8-8.500z" fill="#F0457A" />
         <path d="M13 56c0-9 7-12 12-8 7 5 12 14 12 24 0 7-2 12-5 16C20 80 13 70 13 56z" fill={`url(#${id}-hand)`} stroke="#E8941F" strokeOpacity="0.6" strokeWidth="1.5" />
         <path d="M87 56c0-9-7-12-12-8-7 5-12 14-12 24 0 7 2 12 5 16 7-8 19-18 19-32z" fill={`url(#${id}-hand)`} stroke="#E8941F" strokeOpacity="0.6" strokeWidth="1.5" />
-      </Face>
-    </Badge>
-  );
-}
-
-export function WowIcon(props) {
-  const id = useIds();
-  return (
-    <Badge {...props} label="wow" defs={faceDefs(id)}>
-      <Face id={id}>
-        <path d="M24 33q7-8.5 16-2.5" fill="none" stroke={INK} strokeWidth="3.6" strokeLinecap="round" />
-        <path d="M60 30.500q9-6 16 2.5" fill="none" stroke={INK} strokeWidth="3.6" strokeLinecap="round" />
-        <ellipse cx="36" cy="49" rx="5.5" ry="8" fill={INK} />
-        <ellipse cx="65" cy="49" rx="5.5" ry="8" fill={INK} />
-        <ellipse cx="50" cy="71" rx="11.5" ry="14.5" fill="#241B33" />
-        <path d="M41.5 78q8.5 9 17 0 0 8.5-8.5 9-8.5-.5-8.5-9z" fill="#F0457A" />
       </Face>
     </Badge>
   );

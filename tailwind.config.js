@@ -1,12 +1,11 @@
-// Design system "Papier" : plat, sans degrade.
-// Idee : la clarte d'une eau calme. Une seule couleur d'action (le "lagon", un bleu-vert
-// profond et apaisant), une chaleur peche reservee a la presence (stories, en ligne,
-// nouveautes) et un rose corail reserve aux emotions et aux alertes. Les neutres sont
-// legerement teintes bleu-vert pour un confort de lecture maximal.
+// Design system "Aurora" : clair, lumineux, bleu, tres arrondi (d'apres la maquette de
+// reference). Un bleu vif pour l'action, une chaleur ambre reservee a la presence
+// (stories, en ligne, nouveautes) et un rouge corail reserve aux emotions et aux alertes.
 // Les neutres (slate), les teintes de marque claires et les surfaces sont pilotes par
 // des variables CSS (voir styles/globals.css) : le mode sombre est donc gere par les
 // memes classes utilitaires, sans surcharge dark: dans les composants.
 const v = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+const twColors = require('tailwindcss/colors');
 
 module.exports = {
   content: [
@@ -30,6 +29,8 @@ module.exports = {
     },
     extend: {
       colors: {
+        // Le violet est remplace par l'indigo (violet-bleu) : l'application reste dans les bleus.
+        violet: twColors.indigo,
         // "cobalt" : bleu net. 500 (fixe) porte le texte blanc des boutons ; 600/700 suivent le theme pour le texte.
         brand: {
           50: v('brand-50'), 100: v('brand-100'), 200: v('brand-200'), 300: '#8FA9F7', 400: '#5F82F0',
@@ -38,7 +39,7 @@ module.exports = {
         // "coral" : emotions, alertes, suppression. (nom historique conserve : ember)
         ember: {
           50: '#FFF1F3', 100: '#FFE0E5', 200: '#FFC2CC', 300: '#FF9AAA', 400: '#FF7489',
-          500: '#EF4F6B', 600: '#CC2F4A', 700: '#A3243A', 800: '#7E1C2D', 900: '#5E1522'
+          500: '#F43F5E', 600: '#D41F44', 700: '#A3243A', 800: '#7E1C2D', 900: '#5E1522'
         },
         // "lumen" : la chaleur douce (peche / ambre). Presence, stories, nouveautes.
         lumen: {
@@ -52,14 +53,14 @@ module.exports = {
         },
         // Fond de page (suit le theme) : utilise par la barre du haut (bg-canvas).
         canvas: v('canvas'),
-        ink: '#050B10',
+        ink: '#04060D',
         surface: {
           DEFAULT: v('surface'),
           raised: v('surface-raised'),
           muted: v('canvas'),
           light: '#FFFFFF',
-          dark: '#0D151C',
-          darkMuted: '#070C11'
+          dark: '#0D101B',
+          darkMuted: '#06080F'
         }
       },
       fontFamily: {
@@ -67,16 +68,16 @@ module.exports = {
         display: ['"Plus Jakarta Sans"', 'Geist', '"Noto Sans Arabic"', 'system-ui', '"Hiragino Sans"', '"PingFang SC"', '"Microsoft YaHei"', 'sans-serif']
       },
       boxShadow: {
-        // Design plat : des ombres rares et tres discretes.
-        soft: '0 1px 2px rgb(var(--shadow) / 0.06)',
-        card: '0 1px 3px rgb(var(--shadow) / 0.08)',
-        pop: '0 0 0 1px rgb(var(--slate-200)), 0 24px 56px -16px rgb(var(--shadow) / 0.32)',
-        glow: '0 1px 2px rgb(var(--shadow) / 0.12)',
-        emberGlow: '0 1px 2px rgb(var(--shadow) / 0.12)',
-        lumenGlow: '0 0 0 2px rgb(245 158 11 / 0.35)',
-        ring: '0 0 0 4px rgb(61 99 232 / 0.16)'
+        // Ombres bleutees, larges et tres diffuses.
+        soft: '0 2px 8px -4px rgb(var(--shadow) / 0.25)',
+        card: '0 14px 34px -22px rgb(var(--shadow) / 0.35)',
+        pop: '0 0 0 1px rgb(var(--slate-200)), 0 26px 60px -18px rgb(var(--shadow) / 0.45)',
+        glow: '0 10px 24px -10px rgb(var(--accent) / 0.6)',
+        emberGlow: '0 10px 24px -10px rgb(239 79 107 / 0.55)',
+        lumenGlow: '0 0 0 2px rgb(245 158 11 / 0.45)',
+        ring: '0 0 0 4px rgb(61 99 232 / 0.18)'
       },
-      borderRadius: { xl2: '0.875rem', xl3: '1.25rem', xl4: '1.75rem' },
+      borderRadius: { xl2: '0.875rem', xl3: '1.5rem', xl4: '2rem' },
       transitionTimingFunction: { 'out-expo': 'cubic-bezier(0.16, 1, 0.3, 1)', 'spring-soft': 'cubic-bezier(0.34, 1.4, 0.5, 1)' },
       keyframes: {
         shimmer: { '0%': { backgroundPosition: '-200% 0' }, '100%': { backgroundPosition: '200% 0' } },

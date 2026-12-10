@@ -67,7 +67,7 @@ export default function AiAssistantPanel({ text, onApply }) {
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="nx-chip nx-chip-active h-9 px-3 gap-2 max-xs:w-9 max-xs:px-0 max-xs:justify-center"
+        className="nx-chip nx-chip-violet h-9 px-3 gap-2 max-xs:w-9 max-xs:px-0 max-xs:justify-center"
         title={t("Assistant IA")}
         aria-label={t("Assistant IA")}
       >

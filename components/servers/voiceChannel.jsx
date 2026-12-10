@@ -19,6 +19,8 @@ import {
 import Avatar from '@/components/shared/avatar';
 import { useSocket } from '@/lib/socketContext';
 import { useAuth } from '@/lib/authContext';
+import SharedMedia from '@/components/servers/sharedMedia';
+import VoiceBotBar from '@/components/bots/voiceBotBar';
 import { useVoiceChannel } from '@/lib/guildVoice';
 import { applyAudioOutput, supportsOutputSelection } from '@/lib/audioOutput';
 
@@ -274,7 +276,9 @@ export default function VoiceChannel({ guildId, channel, onBack, onHangup }) {
     toggleMute,
     toggleCamera,
     toggleScreenShare,
-    muteUser
+    muteUser,
+    media,
+    controlMedia
   } = useVoiceChannel({
     socket,
     guildId,
@@ -377,6 +381,9 @@ export default function VoiceChannel({ guildId, channel, onBack, onHangup }) {
       )}
 
       <div className="flex-1 min-h-0 flex flex-col p-3 md:p-4 gap-3 overflow-hidden">
+        {status === 'connected' && media && (
+          <SharedMedia media={media} canControl={media.startedBy.id === user?.id || caps.canMuteOthers} onControl={controlMedia} />
+        )}
         {status === 'connecting' && (
           <div className="h-full flex flex-col items-center justify-center gap-2 text-white/60">
             <Loader2 size={24} className="animate-spin" />
@@ -410,6 +417,8 @@ export default function VoiceChannel({ guildId, channel, onBack, onHangup }) {
           </>
         )}
       </div>
+
+      {status === 'connected' && <VoiceBotBar guildId={guildId} />}
 
       {status === 'connected' && (
         <div className="shrink-0 flex items-center justify-center gap-3 px-4 py-4 border-t border-white/10 pb-[max(1rem,env(safe-area-inset-bottom))]">

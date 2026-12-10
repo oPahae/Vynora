@@ -232,7 +232,7 @@ export default function ReelFeed() {
   return (
     <div className="relative mx-auto w-full md:max-w-[440px] h-[100dvh] md:h-[calc(100dvh-9rem)] md:min-h-[520px]">
       {/* barre superieure flottante */}
-      <div className="absolute top-0 inset-x-0 z-40 flex items-center justify-between gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] md:pt-3 pointer-events-none">
+      <div className="absolute top-0 inset-x-0 z-20 flex items-center justify-between gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] md:pt-3 pointer-events-none">
         <Link
           href="/"
           onClick={(event) => {
@@ -344,6 +344,7 @@ export default function ReelFeed() {
           </>
         )}
       </div>
+
 
       <AnimatePresence>
         {composerOpen && <ReelComposer onClose={() => setComposerOpen(false)} onCreated={handleCreated} />}
