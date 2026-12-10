@@ -11,8 +11,8 @@ import { APP_NAME } from '@/lib/constants';
 
 import { t } from '@/lib/i18n/runtime';
 
-// Barre superieure : meme aplat que la page ; un filet fin apparait des que le
-// contenu defile dessous.
+// Barre superieure : transparente sur le decor bleu ; elle prend un voile de verre et un
+// filet fin des que le contenu defile dessous. Recherche en pilule blanche, boutons ronds.
 export default function TopBar() {
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
@@ -44,8 +44,8 @@ export default function TopBar() {
 
   return (
     <header
-      className={`sticky top-0 z-30 pt-safe rounded-none border-x-0 border-t-0 border-b transition-[background-color,border-color,box-shadow] duration-500 ${
-        scrolled ? 'bg-canvas/95 border-slate-200 backdrop-blur' : 'border-transparent bg-canvas'
+      className={`sticky top-0 z-[35] pt-safe rounded-none border-x-0 border-t-0 border-b transition-[background-color,border-color,box-shadow] duration-500 ${
+        scrolled ? 'bg-canvas/70 backdrop-blur-xl border-slate-200/70' : 'border-transparent bg-transparent'
       }`}
     >
       {mobileSearch && (
@@ -64,7 +64,7 @@ export default function TopBar() {
           <span className="font-display text-lg font-bold tracking-tight text-slate-900 truncate max-xs:hidden">{APP_NAME}</span>
         </Link>
 
-        <div className="hidden md:block flex-1 max-w-xl">
+        <div className="hidden md:block flex-1 max-w-2xl">
           <GlobalSearchBar />
         </div>
 

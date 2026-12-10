@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
-import { ShieldCheck, LayoutDashboard, Flag, Users, FileText, MessageSquare, Clapperboard, UsersRound, Hash, ScrollText, MessagesSquare, Crown, MailQuestion } from 'lucide-react';
+import { ShieldCheck, LayoutDashboard, Flag, Users, FileText, MessageSquare, Clapperboard, UsersRound, Hash, ScrollText, MessagesSquare, Crown, MailQuestion, Bot } from 'lucide-react';
 import AppLayout from '@/components/layout/appLayout';
 import PageHeader from '@/components/shared/pageHeader';
 import OverviewTab from '@/components/admin/overviewTab';
@@ -11,6 +11,7 @@ import ContentTab from '@/components/admin/contentTab';
 import AuditTab from '@/components/admin/auditTab';
 import PremiumTab from '@/components/admin/premiumTab';
 import AppealsTab from '@/components/admin/appealsTab';
+import BotsTab from '@/components/admin/botsTab';
 import { getUserFromRequest } from '@/lib/auth';
 import { pageTitle } from '@/lib/constants';
 import { t } from '@/lib/i18n/runtime';
@@ -28,6 +29,7 @@ function getTabs() {
     { key: 'reelComments', label: t("Com. reels"), icon: MessagesSquare },
     { key: 'groups', label: t("Groupes"), icon: UsersRound },
     { key: 'servers', label: t("Serveurs"), icon: Hash },
+    { key: 'bots', label: t("Bots"), icon: Bot },
     { key: 'audit', label: t("Journal d'audit"), icon: ScrollText }
   ];
 }
@@ -37,6 +39,7 @@ export default function AdminPage() {
   const [tab, setTab] = useState('overview');
   const [pending, setPending] = useState(0);
   const [pendingAppeals, setPendingAppeals] = useState(0);
+  const [pendingBots, setPendingBots] = useState(0);
 
   useEffect(() => {
     if (router.query.tab) setTab(router.query.tab);
@@ -47,6 +50,7 @@ export default function AdminPage() {
       if (data.success) {
         setPending(data.counts.pendingReports);
         setPendingAppeals(data.counts.pendingAppeals);
+        setPendingBots(data.counts.pendingBots || 0);
       }
     });
   }
@@ -77,6 +81,7 @@ export default function AdminPage() {
                 {item.label}
                 {item.key === 'reports' && pending > 0 && <span className="nx-badge !min-w-[18px] !h-[18px] !text-[10px]">{pending}</span>}
                 {item.key === 'appeals' && pendingAppeals > 0 && <span className="nx-badge !min-w-[18px] !h-[18px] !text-[10px]">{pendingAppeals}</span>}
+                {item.key === 'bots' && pendingBots > 0 && <span className="nx-badge !min-w-[18px] !h-[18px] !text-[10px]">{pendingBots}</span>}
               </button>
             ))}
           </div>
@@ -86,6 +91,7 @@ export default function AdminPage() {
         {tab === 'reports' && <ReportsTab onChanged={refreshPending} />}
         {tab === 'users' && <UsersTab />}
         {tab === 'appeals' && <AppealsTab onChanged={refreshPending} />}
+        {tab === 'bots' && <BotsTab onChanged={refreshPending} />}
         {tab === 'premium' && <PremiumTab />}
         {['posts', 'comments', 'reels', 'reelComments', 'groups', 'servers'].includes(tab) && <ContentTab key={tab} type={tab} />}
         {tab === 'audit' && <AuditTab />}

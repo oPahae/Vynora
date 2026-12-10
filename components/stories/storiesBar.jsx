@@ -1,7 +1,7 @@
 import VerifiedBadge from '@/components/shared/verifiedBadge';
 import { useState, useEffect, useCallback } from 'react';
 import { AnimatePresence } from 'framer-motion';
-import { Plus } from 'lucide-react';
+import { Plus, PenSquare, ChevronRight } from 'lucide-react';
 import Avatar from '@/components/shared/avatar';
 import StoryComposer from '@/components/stories/storyComposer';
 import StoryViewer from '@/components/stories/storyViewer';
@@ -15,7 +15,7 @@ function StoryRing({ unseen, dashed = false, children }) {
     <div className="relative w-[68px] h-[68px] rounded-full">
       {unseen ? (
         <>
-          <span className="absolute inset-0 rounded-full bg-brand-500" aria-hidden />
+          <span className="absolute inset-0 rounded-full" style={{ background: 'linear-gradient(135deg, #38BDF8 0%, #3B82F6 45%, #1D4ED8 100%)' }} aria-hidden />
         </>
       ) : (
         <span
@@ -77,8 +77,8 @@ export default function StoriesBar() {
   }
 
   return (
-    <div className="flex items-start gap-4 overflow-x-auto scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-1 pt-1 pb-1 mb-5 snap-x scroll-ps-4 sm:scroll-ps-1">
-      <div className="flex flex-col items-center gap-1.5 shrink-0 snap-start">
+    <div className="flex items-stretch gap-3 overflow-x-auto scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-1 pt-1 pb-2 mb-5 snap-x scroll-ps-4 sm:scroll-ps-1">
+      <div className="nx-card !rounded-2xl flex flex-col items-center gap-1.5 shrink-0 snap-start px-3 pt-3 pb-2.5">
         <div
           role="button"
           tabIndex={0}
@@ -111,7 +111,7 @@ export default function StoriesBar() {
           <button
             key={group.author.id}
             onClick={() => setViewerIndex(groups.indexOf(group))}
-            className="flex flex-col items-center gap-1.5 shrink-0 snap-start group"
+            className="nx-card !rounded-2xl flex flex-col items-center gap-1.5 shrink-0 snap-start group px-3 pt-3 pb-2.5"
           >
             <div className="transition-transform duration-200 ease-out-expo group-hover:scale-[1.04] group-active:scale-90">
               <StoryRing unseen={hasUnviewed}>
@@ -130,6 +130,15 @@ export default function StoriesBar() {
           </button>
         );
       })}
+
+      <button
+        type="button"
+        onClick={() => setIsComposerOpen(true)}
+        className="nx-card !rounded-2xl flex flex-col items-center justify-center gap-2 shrink-0 snap-start px-4 w-[104px] hover:-translate-y-0.5"
+      >
+        <span className="w-11 h-11 rounded-2xl bg-violet-100 text-violet-600 flex items-center justify-center"><PenSquare size={20} /></span>
+        <span className="text-xs font-semibold text-slate-800 text-center leading-tight">{t("Creer une story")}</span>
+      </button>
 
       <AnimatePresence>
         {isComposerOpen && <StoryComposer onClose={() => setIsComposerOpen(false)} onCreated={handleStoryCreated} />}

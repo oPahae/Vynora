@@ -1,10 +1,14 @@
 import VerifiedBadge from '@/components/shared/verifiedBadge';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Hash, Lock, Users, Send, Trash2, Loader2, Timer, Paperclip, X, Download, AtSign, Mic, Square } from 'lucide-react';
+import { ArrowLeft, Hash, Lock, Users, Send, Trash2, Loader2, Timer, Paperclip, X, Download, AtSign, Mic, Square, Bot, Slash } from 'lucide-react';
 import Avatar from '@/components/shared/avatar';
 import AudioPlayer from '@/components/messages/audioPlayer';
 import Modal, { inputClasses, primaryButton, ghostButton } from '@/components/servers/modal';
 import { useSocket } from '@/lib/socketContext';
+import useGuildBots from '@/lib/useGuildBots';
+import BotOutputView from '@/components/bots/botOutputView';
+import { inputHint } from '@/lib/botOutput';
+import { useToast } from '@/lib/toastContext';
 import { useConfirm } from '@/lib/confirmContext';
 import { downloadUrl } from '@/lib/downloadUrl';
 import { PERMISSIONS, hasPermission } from '@/lib/guildPermissions';
@@ -160,6 +164,8 @@ export default function TextChannel({ guildId, channel, permissions, currentUser
   const [attachment, setAttachment] = useState(null); // { file, previewUrl, kind }
   const [mentionCandidates, setMentionCandidates] = useState([]);
   const [mentionQuery, setMentionQuery] = useState(null); // { term, start }
+  const { bots: guildBots, canUse: canUseBots } = useGuildBots(guildId);
+  const { showToast: showBotToast } = useToast();
   const bottomRef = useRef(null);
   const listRef = useRef(null);
   const stickToBottomRef = useRef(true);
@@ -414,6 +420,23 @@ export default function TextChannel({ guildId, channel, permissions, currentUser
         .slice(0, 6)
     : [];
 
+  // Commandes de bots : "/debut" (sans espace) propose les bots installes du serveur.
+  const slashMatch = canUseBots && !attachment ? text.match(/^\/([a-zA-Z0-9_-]*)$/) : null;
+  const slashSuggestions = slashMatch
+    ? guildBots.filter((bot) => bot.command.startsWith(slashMatch[1].toLowerCase())).slice(0, 6)
+    : [];
+
+  function pickCommand(bot) {
+    setText(`/${bot.command} `);
+    setMentionIndex(0);
+    requestAnimationFrame(() => {
+      const el = textareaRef.current;
+      if (!el) return;
+      el.focus();
+      el.setSelectionRange(el.value.length, el.value.length);
+    });
+  }
+
   function pickMention(candidate) {
     if (!mentionQuery) return;
     const before = text.slice(0, mentionQuery.start);
@@ -432,6 +455,24 @@ export default function TextChannel({ guildId, channel, permissions, currentUser
   }
 
   function handleKeyDown(event) {
+    if (slashSuggestions.length > 0) {
+      const current = slashSuggestions[Math.min(mentionIndex, slashSuggestions.length - 1)];
+      if (event.key === 'Tab' || (event.key === 'Enter' && !event.shiftKey)) {
+        event.preventDefault();
+        pickCommand(current);
+        return;
+      }
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        setMentionIndex((prev) => (prev + 1) % slashSuggestions.length);
+        return;
+      }
+      if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        setMentionIndex((prev) => (prev - 1 + slashSuggestions.length) % slashSuggestions.length);
+        return;
+      }
+    }
     if (mentionSuggestions.length > 0) {
       if (event.key === 'Tab' || (event.key === 'Enter' && !event.shiftKey)) {
         event.preventDefault();
@@ -464,6 +505,40 @@ export default function TextChannel({ guildId, channel, permissions, currentUser
     const content = text.trim();
     const fileToSend = recordedFile || attachment?.file || null;
     if ((!content && !fileToSend) || isSending || isRecording || cooldown > 0) return;
+
+    // Commande de bot : "/commande valeur" (si un bot du serveur porte cette commande).
+    const commandMatch = !fileToSend && canUseBots ? content.match(/^\/([a-zA-Z0-9_-]+)(?:\s+([\s\S]*))?$/) : null;
+    const targetBot = commandMatch ? guildBots.find((bot) => bot.command === commandMatch[1].toLowerCase()) : null;
+    if (targetBot) {
+      setIsSending(true);
+      setError('');
+      try {
+        const data = await fetch(`/api/guilds/${guildId}/bots/run`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ command: targetBot.command, input: (commandMatch[2] || '').trim(), channelId: channel.id })
+        }).then((r) => r.json());
+        if (!data.success) {
+          setError(data.message || t("Impossible d'executer la commande"));
+          if (data.retryAfterSeconds) startCooldown(data.retryAfterSeconds);
+          return;
+        }
+        setText('');
+        stickToBottomRef.current = true;
+        if (data.mode === 'message') {
+          setMessages((prev) => (prev.some((m) => m.id === data.message.id) ? prev : [...prev, data.message]));
+          if (channel.slowmodeSeconds && !bypassSlowmode) startCooldown(channel.slowmodeSeconds);
+        } else if (data.mode === 'voice') {
+          showBotToast({ title: targetBot.name, message: t("Lecture lancee dans votre salon vocal"), type: 'success', playSound: false });
+        }
+      } catch (err) {
+        setError(t("Impossible de contacter le serveur"));
+      } finally {
+        setIsSending(false);
+      }
+      return;
+    }
+
     setIsSending(true);
     setError('');
     try {
@@ -489,7 +564,7 @@ export default function TextChannel({ guildId, channel, permissions, currentUser
       setIsSending(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [text, attachment, recordedFile, isRecording, isSending, cooldown, base, channel.id, channel.slowmodeSeconds, bypassSlowmode]);
+  }, [text, attachment, recordedFile, isRecording, isSending, cooldown, base, channel.id, channel.slowmodeSeconds, bypassSlowmode, canUseBots, guildBots, guildId]);
 
   async function handleDelete(message) {
     const ok = await confirm({
@@ -568,16 +643,26 @@ export default function TextChannel({ guildId, channel, permissions, currentUser
               }`}
             >
               <div className="w-9 shrink-0 pt-0.5">
-                {!grouped && (
+                {!grouped && (message.bot ? (
+                  <span className="w-8 h-8 rounded-full bg-brand-500 text-white flex items-center justify-center" aria-hidden><Bot size={17} /></span>
+                ) : (
                   <Avatar src={message.sender.avatar} firstName={message.sender.firstName} lastName={message.sender.lastName} size="sm" />
-                )}
+                ))}
               </div>
               <div className="min-w-0 flex-1">
                 {!grouped && (
                   <p className="text-sm leading-tight">
-                    <span className="font-semibold text-slate-900">
-                      {message.sender.firstName} {message.sender.lastName}{message.sender.verified && <VerifiedBadge size={14} />}
-                    </span>
+                    {message.bot ? (
+                      <span className="font-semibold text-slate-900 inline-flex items-center gap-1.5">
+                        {message.bot.name}
+                        <span className="text-[10px] font-bold uppercase tracking-wide rounded px-1.5 py-0.5 bg-brand-500 text-white">{t("Bot")}</span>
+                        <span className="text-[11px] font-normal text-slate-400">{t("lance par {name}", { name: message.sender.firstName })}</span>
+                      </span>
+                    ) : (
+                      <span className="font-semibold text-slate-900">
+                        {message.sender.firstName} {message.sender.lastName}{message.sender.verified && <VerifiedBadge size={14} />}
+                      </span>
+                    )}
                     <span className="ms-2 text-[11px] text-slate-400">{formatTime(message.createdAt)}</span>
                   </p>
                 )}
@@ -602,6 +687,7 @@ export default function TextChannel({ guildId, channel, permissions, currentUser
                     )}
                   </p>
                 )}
+                {message.botOutput && message.botOutput.url && <BotOutputView output={message.botOutput} className="mt-1.5" />}
                 {message.type === 'image' && (
                   <a href={message.fileUrl} target="_blank" rel="noreferrer" className="mt-1 block w-52">
                     <img src={message.fileUrl} alt={message.fileName || t("Image")} className="max-w-full rounded-xl2 border border-slate-100" />
@@ -668,6 +754,31 @@ export default function TextChannel({ guildId, channel, permissions, currentUser
         )}
         {canSend ? (
           <div className="relative">
+            {slashSuggestions.length > 0 && (
+              <div className="absolute bottom-full start-0 mb-1.5 w-80 max-w-[92vw] nx-card !rounded-xl2 overflow-hidden py-1 z-10" role="listbox" aria-label={t("Commandes de bots")}>
+                <p className="px-3 pt-1.5 pb-1 text-[10px] font-bold uppercase tracking-wide text-slate-400 flex items-center gap-1"><Slash size={10} /> {t("Commandes de bots")}</p>
+                {slashSuggestions.map((bot, index) => (
+                  <button
+                    key={bot.id}
+                    type="button"
+                    role="option"
+                    aria-selected={index === mentionIndex}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => pickCommand(bot)}
+                    onMouseEnter={() => setMentionIndex(index)}
+                    className={`w-full flex items-center gap-2.5 px-3 py-2 text-start text-sm ${index === mentionIndex ? 'bg-brand-50' : 'hover:bg-slate-50'}`}
+                  >
+                    <span className="w-7 h-7 rounded-lg bg-brand-100 text-brand-600 flex items-center justify-center shrink-0"><Bot size={15} /></span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-mono font-semibold text-slate-900 truncate">/{bot.command} <span className="text-slate-400 font-normal">&lt;{t(inputHint(bot.inputType))}&gt;</span></span>
+                      <span className="block text-xs text-slate-500 truncate">{bot.name} — {bot.description}</span>
+                    </span>
+                    {index === 0 && <span className="text-[10px] text-slate-400 shrink-0">{t("Tab")}</span>}
+                  </button>
+                ))}
+              </div>
+            )}
+
             {mentionSuggestions.length > 0 && (
               <div className="absolute bottom-full start-0 mb-1.5 w-64 max-w-[90vw] nx-card !rounded-xl2 overflow-hidden py-1 z-10">
                 {mentionSuggestions.map((candidate, index) => (
@@ -771,7 +882,7 @@ export default function TextChannel({ guildId, channel, permissions, currentUser
                   onKeyDown={handleKeyDown}
                   rows={1}
                   maxLength={2000}
-                  placeholder={cooldown > 0 ? t("Mode lent : {cooldown} s", { cooldown }) : t("Ecrire dans #{name} (@ pour mentionner)", { name: channel.name })}
+                  placeholder={cooldown > 0 ? t("Mode lent : {cooldown} s", { cooldown }) : t("Ecrire dans #{name} (@ pour mentionner, / pour les bots)", { name: channel.name })}
                   className="flex-1 min-w-0 resize-none max-h-32 bg-transparent py-2 text-sm outline-none placeholder:text-slate-400"
                 />
                 {!text.trim() && !attachment && (

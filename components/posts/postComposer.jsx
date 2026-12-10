@@ -159,7 +159,7 @@ export default function PostComposer({ onPostCreated, groupId }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       onSubmit={handleSubmit}
-      className="nx-card nx-aurora-focus p-4 sm:p-5"
+      className="nx-card nx-tone-blue nx-aurora-focus p-4 sm:p-5" data-tone="blue"
     >
       <div className="flex items-start gap-3">
         <Avatar src={user?.avatar} firstName={user?.firstName} lastName={user?.lastName} size="md" />

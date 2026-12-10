@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import Head from 'next/head';
 import Link from 'next/link';
-import { Hash, Loader2, Plus, LogIn } from 'lucide-react';
+import { Hash, Loader2, Plus, LogIn, Bot } from 'lucide-react';
 import AppLayout from '@/components/layout/appLayout';
 import NameModal from '@/components/servers/nameModal';
 import ServerIcon from '@/components/servers/serverIcon';
@@ -74,8 +74,12 @@ export default function ServersPage() {
         <div className="max-w-3xl mx-auto space-y-6">
           <div className="flex items-center justify-between gap-3">
             <h1 className="font-display text-xl font-semibold text-slate-900 tracking-tight">{t("Mes serveurs")}</h1>
-            <button type="button" onClick={() => setCreateOpen(true)} className={primaryButton}>
-              <Plus size={16} />{' '}{t("Creer un serveur")}</button>
+            <div className="flex items-center gap-2">
+              <Link href="/bots" className="nx-btn-secondary">
+                <Bot size={16} />{' '}{t("Bots")}</Link>
+              <button type="button" onClick={() => setCreateOpen(true)} className={primaryButton}>
+                <Plus size={16} />{' '}{t("Creer un serveur")}</button>
+            </div>
           </div>
 
           <form onSubmit={joinGuild} className="nx-card p-4 sm:p-5 space-y-2">

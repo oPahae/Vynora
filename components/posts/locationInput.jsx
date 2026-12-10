@@ -10,7 +10,7 @@ export default function LocationInput({ value, onChange }) {
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="nx-chip h-9 px-3 gap-2 max-xs:w-9 max-xs:px-0 max-xs:justify-center"
+        className="nx-chip nx-chip-emerald h-9 px-3 gap-2 max-xs:w-9 max-xs:px-0 max-xs:justify-center"
         title={t("Ajouter un lieu")}
         aria-label={t("Ajouter un lieu")}
       >

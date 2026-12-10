@@ -128,6 +128,59 @@ module.exports = function createGuildVoiceSignaling(io) {
   // Salons vocaux prives : leurs occupants ne sont jamais annonces a tout
   // le serveur (seuls les membres du salon se voient entre eux).
   const privateRooms = new Set();
+  // Lecture partagee (bots) : channelId -> session { id, botId, botName, command, kind, url, title,
+  // startedBy, startedAt, paused, basePosition, baseAt }. Une seule session par salon.
+  const mediaSessions = new Map();
+
+  function mediaPayload(channelId) {
+    const session = mediaSessions.get(channelId);
+    return session ? { ...session, serverNow: Date.now() } : null;
+  }
+
+  function broadcastMedia(channelId) {
+    io.to(voiceRoom(channelId)).emit('voice:media', { channelId, media: mediaPayload(channelId) });
+  }
+
+  // Lance une lecture partagee dans le salon (appele par l'API des bots, meme processus).
+  // Renvoie la session, ou null si personne n'est dans le salon.
+  function startMedia(channelId, info) {
+    if (!rooms.has(channelId)) return null;
+    const now = Date.now();
+    mediaSessions.set(channelId, {
+      id: `${now}-${Math.random().toString(36).slice(2, 8)}`,
+      botId: info.botId,
+      botName: info.botName,
+      command: info.command,
+      kind: info.kind,
+      url: info.url,
+      title: info.title || null,
+      startedBy: info.startedBy,
+      startedAt: now,
+      paused: false,
+      basePosition: 0,
+      baseAt: now
+    });
+    broadcastMedia(channelId);
+    return mediaPayload(channelId);
+  }
+
+  function stopMedia(channelId) {
+    if (!mediaSessions.delete(channelId)) return;
+    broadcastMedia(channelId);
+  }
+
+  // Salon vocal du serveur ou se trouve actuellement l'utilisateur (ou null).
+  function findUserChannel(userIdToFind, guildId) {
+    for (const [channelId, participants] of rooms) {
+      if (roomGuild.get(channelId) !== guildId) continue;
+      for (const participant of participants.values()) {
+        if (participant.userId === userIdToFind) return channelId;
+      }
+    }
+    return null;
+  }
+
+  global.guildVoiceState = { startMedia, stopMedia, findUserChannel, getMedia: mediaPayload };
 
   // Liste dedoublonnee (par utilisateur : deux onglets = une seule entree)
   // des personnes presentes dans un salon vocal.
@@ -160,7 +213,10 @@ module.exports = function createGuildVoiceSignaling(io) {
     if (!participants || !participants.has(socket.id)) return;
     participants.delete(socket.id);
     const isEmpty = participants.size === 0;
-    if (isEmpty) rooms.delete(channelId);
+    if (isEmpty) {
+      rooms.delete(channelId);
+      mediaSessions.delete(channelId);
+    }
     socket.leave(voiceRoom(channelId));
     io.to(voiceRoom(channelId)).emit('voice:peer-left', { channelId, socketId: socket.id, reason });
     broadcastOccupants(channelId);
@@ -234,7 +290,7 @@ module.exports = function createGuildVoiceSignaling(io) {
         });
         broadcastOccupants(channelId);
 
-        return reply({ ok: true, peers: existingPeers, canSpeak, canVideo: hasPermission(access.permissions, PERMISSIONS.VIDEO), canScreenShare: hasPermission(access.permissions, PERMISSIONS.SCREEN_SHARE), canMuteOthers: hasPermission(access.permissions, PERMISSIONS.MUTE_MEMBERS) });
+        return reply({ ok: true, peers: existingPeers, canSpeak, canVideo: hasPermission(access.permissions, PERMISSIONS.VIDEO), canScreenShare: hasPermission(access.permissions, PERMISSIONS.SCREEN_SHARE), canMuteOthers: hasPermission(access.permissions, PERMISSIONS.MUTE_MEMBERS), media: mediaPayload(channelId) });
       } catch (error) {
         console.error('voice:join', error);
         return reply({ ok: false, reason: 'error' });
@@ -322,6 +378,42 @@ module.exports = function createGuildVoiceSignaling(io) {
       if (!self || !target || !hasPermission(self.permissions, PERMISSIONS.MUTE_MEMBERS)) return;
 
       io.to(targetSocketId).emit('voice:force-muted', { channelId, byUserId: userId });
+    });
+
+    // Controle de la lecture partagee : arret (tous types), pause / reprise / saut (audio et video).
+    // Reserve a la personne qui l'a lancee et aux moderateurs (MUTE_MEMBERS).
+    socket.on('voice:media-control', (payload) => {
+      const channelId = Number(payload && payload.channelId);
+      const action = payload && payload.action;
+      if (!Number.isInteger(channelId)) return;
+      const participants = rooms.get(channelId);
+      const self = participants && participants.get(socket.id);
+      const session = mediaSessions.get(channelId);
+      if (!self || !session) return;
+      const allowed = session.startedBy.id === userId || hasPermission(self.permissions, PERMISSIONS.MUTE_MEMBERS);
+      if (!allowed) return;
+
+      if (action === 'stop') return stopMedia(channelId);
+      if (session.kind !== 'audio' && session.kind !== 'video') return;
+
+      const now = Date.now();
+      const current = session.paused ? session.basePosition : session.basePosition + (now - session.baseAt) / 1000;
+      if (action === 'pause') {
+        session.paused = true;
+        session.basePosition = current;
+      } else if (action === 'play') {
+        session.paused = false;
+        session.basePosition = current;
+        session.baseAt = now;
+      } else if (action === 'seek') {
+        const position = Number(payload.position);
+        if (!Number.isFinite(position) || position < 0) return;
+        session.basePosition = Math.min(position, 60 * 60 * 24);
+        session.baseAt = now;
+      } else {
+        return;
+      }
+      broadcastMedia(channelId);
     });
 
     socket.on('disconnect', () => {

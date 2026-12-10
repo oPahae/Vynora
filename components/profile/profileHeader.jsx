@@ -108,7 +108,7 @@ export default function ProfileHeader({ profile: initialProfile, relation: initi
 
   return (
     <div className="nx-card">
-      <div className="relative h-48 sm:h-72 rounded-t-xl3 overflow-hidden bg-brand-500">
+      <div className="relative h-48 sm:h-72 rounded-t-xl3 overflow-hidden nx-cover">
         <motion.div className="absolute inset-0 will-change-transform" style={{ y: coverY, scale: coverScale }}>
           {!profile.cover && (
             <div className="absolute inset-0">

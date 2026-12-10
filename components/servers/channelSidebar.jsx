@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import Link from 'next/link';
-import { Hash, Volume2, Lock, ChevronDown, Plus, Pencil, Trash2, UserPlus, LogOut, FolderPlus, Settings2, ShieldCheck, MicOff, ImagePlus, ImageOff } from 'lucide-react';
+import { Hash, Volume2, Lock, ChevronDown, Plus, Pencil, Trash2, UserPlus, LogOut, FolderPlus, Settings2, ShieldCheck, MicOff, ImagePlus, ImageOff, Bot } from 'lucide-react';
 import Avatar from '@/components/shared/avatar';
 import ServerIcon from '@/components/servers/serverIcon';
 import { useToast } from '@/lib/toastContext';
@@ -76,6 +76,7 @@ export default function ChannelSidebar({
   onInvite,
   onIconChanged,
   onManageRoles,
+  onOpenBots,
   onLeave,
   onDeleteGuild
 }) {
@@ -214,6 +215,8 @@ export default function ChannelSidebar({
                   )}
                 </>
               )}
+              <button type="button" className={menuItem} onClick={onOpenBots}>
+                <Bot size={15} />{' '}{t("Bots")}</button>
               {canManageRoles && (
                 <button type="button" className={menuItem} onClick={onManageRoles}>
                   <ShieldCheck size={15} />{' '}{t("Gerer les roles")}</button>

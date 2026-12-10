@@ -50,7 +50,7 @@ export default function VisibilityPicker({ value, onChange, selectedUserIds, onS
         <button
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
-          className="nx-chip h-9 px-3 gap-2"
+          className="nx-chip nx-chip-cyan h-9 px-3 gap-2"
         >
           <current.icon size={14} />
           {current.label}

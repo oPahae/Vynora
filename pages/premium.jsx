@@ -60,8 +60,8 @@ export default function PremiumPage() {
       </Head>
       <AppLayout>
         <div className="max-w-3xl mx-auto space-y-6">
-          <div className="relative overflow-hidden rounded-3xl p-7 sm:p-9 text-white shadow-glow" style={{ backgroundColor: '#E8890C' }}>
-            <div className="absolute -top-16 -end-10 w-56 h-56 rounded-full bg-white/15 blur-2xl" />
+          <div className="relative overflow-hidden rounded-3xl p-7 sm:p-9 text-white" style={{ background: 'linear-gradient(135deg, #FFB020 0%, #F2780C 100%)' }}>
+            <div className="absolute -top-16 -end-10 w-56 h-56 rounded-full bg-white/10" />
             <div className="relative">
               <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider bg-white/20 backdrop-blur rounded-full px-3 py-1"><Crown size={14} /> Premium</span>
               <h1 className="font-display text-3xl sm:text-4xl font-semibold mt-4 tracking-tight">{t("Passez au niveau superieur")}</h1>
